@@ -702,47 +702,169 @@ html[data-era="c"] .nevoa{background:radial-gradient(60% 70% at 30% 100%,rgba(12
 @keyframes nevoa{0%{transform:translateX(-4%)}100%{transform:translateX(4%)}}
 html.passando .vbg{filter:blur(calc(var(--p,0) * 2.2px)) saturate(calc(1 + var(--p,0) * .6))}
 @media (prefers-reduced-motion:reduce){.raios,.nevoa{animation:none}html.passando .vbg{filter:none}}
+
+/* ---------- v9: modo etapas ---------- */
+html.etapas,html.etapas body{overflow:hidden;overscroll-behavior:none}
+.vbg{transition:opacity .23s ease}
+html.vbg-pisca .vbg{opacity:0}
+.page[data-page="viagem"] .panel{transition:opacity .45s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+html.andando .page[data-page="viagem"] .panel{opacity:0;transform:translateY(14px)}
+html.andando .say{opacity:0}
+.etapas-nav{display:none}
+html.etapas .etapas-nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:28;
+  display:flex;align-items:center;gap:10px;padding:6px;border-radius:99px;background:rgba(7,4,11,.55);border:1px solid var(--line);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:var(--f-ui)}
+.etapas-nav button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;border-radius:99px;transition:background .2s,transform .2s,opacity .2s}
+.etapas-nav button:focus-visible{outline:2px solid var(--menta);outline-offset:3px}
+.etapas-nav button[hidden]{display:none}
+.et-ant{width:42px;height:42px;font-size:22px!important;color:var(--creme);border:1px solid var(--line)}
+.et-ant:hover{border-color:var(--era)}
+.et-prox{padding:13px 22px;background:var(--menta);color:var(--preto)}
+.et-prox i{font-style:normal;font-size:18px;line-height:0}
+.et-prox:hover{background:#7BFFD9;transform:translateX(2px)}
+.et-num{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--muted);min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.etapas-nav.ocupado button{opacity:.45;pointer-events:none}
+.et-dica{display:none;position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:600;color:var(--muted);text-shadow:0 1px 10px rgba(7,4,11,.9)}
+.etapas-nav.inicio .et-dica{display:block}
+html.etapas .clock{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+@media (max-width:820px){
+  html.etapas .etapas-nav{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);gap:6px}
+  html.etapas .clock{bottom:calc(env(safe-area-inset-bottom,0px) + 78px)}
+  .et-prox{padding:12px 16px}
+  .et-num{min-width:38px}
+  .et-dica{font-size:10px}
+  html.etapas .sec{padding-bottom:150px}
+}
+@media (min-width:821px){ html.etapas .sec{padding-bottom:130px} }
 </style>
 
 <div class="sky" id="sky-g" aria-hidden="true"></div>
 <div class="sky" id="sky-c" aria-hidden="true"></div>
 <div class="sky" id="sky-u" aria-hidden="true"></div>
 <div class="vbg" aria-hidden="true"></div>
+<nav class="etapas-nav" aria-label="Etapas da viagem">
+  <button type="button" class="et-ant" aria-label="Voltar para a etapa anterior">&#8249;</button>
+  <span class="et-num" aria-live="polite">1 / 15</span>
+  <button type="button" class="et-prox"><span>Começar a viagem</span> <i aria-hidden="true">&#8250;</i></button>
+  <small class="et-dica">ou use a rodinha do mouse, as setas ou deslize</small>
+</nav>
 <script>
-/* v8.3: o fundo é uma sequência de quadros WebP desenhada num canvas.
-   A profundidade (d) já vem suavizada pelo laço principal, então o quadro segue a rolagem na hora,
-   sem esperar o vídeo "procurar" o ponto. Entre dois quadros vizinhos há uma fusão, para não pular. */
+/* v9: modo etapas. Cada seção da viagem é uma parada. Avançar toca o vídeo inteiro, na qualidade cheia,
+   da parada atual até a próxima, e o laço principal recebe a profundidade (d) a partir do tempo do vídeo,
+   então o Tex, a trilha, o relógio das eras e os portais continuam sincronizados. */
 (function(){
-  var SEG=[["grecia-1", -20, 320], ["grecia-2", 320, 640], ["portal-1", 640, 830], ["cidade-1", 830, 1160], ["cidade-2", 1160, 1480], ["portal-2", 1480, 1720], ["universo-1", 1720, 2460]], root=document.documentElement;
-  var TOQUE=matchMedia('(pointer:coarse)').matches || innerWidth<820;
-  var NQ=TOQUE?48:64, PASTA=TOQUE?'fundo/m/':'fundo/d/';
-  var box=document.querySelector('.vbg'), cv=document.createElement('canvas'); cv.className='vbg-q'; box.appendChild(cv);
-  root.classList.add('vbg-on','vbg-q');
-  var cx=cv.getContext('2d',{alpha:false}), Q={}, ultimo='', atual=-1;
-  function rs(){ var dpr=Math.min(TOQUE?2:1.25, window.devicePixelRatio||1), w=innerWidth*dpr, h=innerHeight*dpr, k=Math.min(1,2200/Math.max(w,h));
-    cv.width=Math.round(w*k); cv.height=Math.round(h*k); cx.imageSmoothingQuality='high'; ultimo=''; }
-  rs(); addEventListener('resize',rs);
-  function nome(s,k){ return PASTA+s+'/'+(k<9?'0':'')+(k+1)+'.webp'; }
-  function carrega(i,prio){ var s=SEG[i]; if(!s||Q[s[0]]) return; var L=Q[s[0]]=new Array(NQ), ordem=[];
-    [8,4,2,1].forEach(function(p){ for(var k=0;k<NQ;k+=p) if(ordem.indexOf(k)<0) ordem.push(k); });
-    if(ordem.indexOf(NQ-1)<0) ordem.splice(1,0,NQ-1);
-    ordem.forEach(function(k){ var im=new Image(); im.decoding='async'; if(prio) im.fetchPriority='high';
-      im.onload=function(){ var ok=function(){ im.ok=1; ultimo=''; }; im.decode?im.decode().then(ok,ok):ok(); };
-      im.src=nome(s[0],k); L[k]=im; }); }
-  function perto(L,k){ if(L[k]&&L[k].ok) return L[k]; for(var r=1;r<NQ;r++){ var a=L[k-r], b=L[k+r]; if(a&&a.ok) return a; if(b&&b.ok) return b; } return null; }
-  function cobre(im,a){ var W=cv.width,H=cv.height,iw=im.naturalWidth,ih=im.naturalHeight,sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc;
-    cx.globalAlpha=a; cx.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); }
-  window.VBG=function(w,d){
-    var i=0; while(i<SEG.length-1 && d>=SEG[i][2]) i++;
-    var s=SEG[i], p=Math.min(1,Math.max(0,(d-s[1])/(s[2]-s[1])));
-    if(i!==atual){ atual=i; carrega(i,1); carrega(i+1); carrega(i-1); setTimeout(function(){ carrega(i+2); },1200); }
-    var L=Q[s[0]], f=p*(NQ-1), k=Math.floor(f), fr=f-k, a=perto(L,k); if(!a) return;
-    var b=(a===L[k] && L[k+1] && L[k+1].ok && fr>.02) ? L[k+1] : null;
-    var chave=a.src+'|'+(b?Math.round(fr*48):0); if(chave===ultimo) return; ultimo=chave;
-    cobre(a,1); if(b) cobre(b,fr); cx.globalAlpha=1;
+  var SEG=[["grecia-0", -20, 215], ["grecia-1", 215, 430], ["grecia-2", 430, 640], ["portal-1", 640, 830], ["cidade-1", 830, 1160], ["cidade-2", 1160, 1480], ["portal-2", 1480, 1720], ["universo-1", 1720, 2460]], PARK={arche:470,kinesis:1080,time:1300,diagnostico:2120};
+  var root=document.documentElement, RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var RETRATO=innerHeight>innerWidth, PASTA=RETRATO?'fundo/m/':'fundo/d/', SUF=RETRATO?'-m':'';
+  var box=document.querySelector('.vbg'), V=[], vis=-1;
+  root.classList.add('vbg-on');
+  SEG.forEach(function(s,i){ var v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true;
+    v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.preload=i<2?'auto':'none'; v.poster='fundo/p/'+s[0]+SUF+'.jpg';
+    v.src=PASTA+s[0]+'.mp4'; box.appendChild(v); V.push(v); });
+  var E=window.ETAPA={d:-20};
+  function clipDe(d){ var i=0; while(i<SEG.length-1 && d>=SEG[i][2]) i++; return i; }
+  function fr(i,d){ var s=SEG[i]; return Math.max(0,Math.min(1,(d-s[1])/(s[2]-s[1]))); }
+  function prepara(i){ for(var k=i-1;k<=i+2;k++){ var v=V[k]; if(v && v.preload!=='auto'){ v.preload='auto'; v.load(); } } }
+  function mostra(i){ if(vis===i) return; V.forEach(function(v,k){ v.classList.toggle('on',k===i); }); vis=i; prepara(i); }
+  function pronto(v){ return new Promise(function(res){ if(v.readyState>=2) return res(); if(v.preload!=='auto'){ v.preload='auto'; v.load(); }
+    v.addEventListener('loadeddata',function(){ res(); },{once:true}); }); }
+  function busca(v,f,tol){ return pronto(v).then(function(){ return new Promise(function(res){
+    var dur=v.duration||8, t=Math.min(f*dur, dur-0.02); if(Math.abs(v.currentTime-t)<=(tol||0.02)) return res();
+    var ok=false, fim=function(){ if(!ok){ ok=true; res(); } }; v.addEventListener('seeked',fim,{once:true}); setTimeout(fim,1500); v.currentTime=t; }); }); }
+  function posiciona(d){ var i=clipDe(d); return busca(V[i],fr(i,d)).then(function(){ mostra(i); }); }
+  function espera(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  /* toca de dA até dB (dB>dA), atravessando os vídeos que estiverem no caminho */
+  function viaja(dA,dB){
+    var legs=[], i=clipDe(dA), d0=dA;
+    while(true){ var s=SEG[i], d1=Math.min(dB,s[2]); legs.push({i:i,f0:fr(i,d0),f1:fr(i,d1),d0:d0,d1:d1}); if(dB<=s[2]||i===SEG.length-1) break; d0=s[2]; i++; }
+    var total=legs.reduce(function(n,l){ return n+(l.f1-l.f0)*8; },0), rate=Math.max(1,Math.min(2.5,total/5));
+    return legs.reduce(function(p,l,n){ return p.then(function(){ return perna(l,rate,n===0); }); }, Promise.resolve());
+  }
+  function perna(l,rate,primeira){
+    var v=V[l.i];
+    return busca(v,l.f0,primeira?0.15:0.02).then(function(){
+      mostra(l.i); if(V[l.i+1]) busca(V[l.i+1],0);
+      return new Promise(function(res){
+        var dur=v.duration||8, t0=l.f0*dur, alvo=l.f1*dur, feito=false;
+        function acaba(){ if(feito) return; feito=true; if(l.f1<0.999) v.pause(); E.d=l.d1; res(); }
+        v.playbackRate=rate; var p=v.play(); if(p && p.catch) p.catch(function(){ v.currentTime=Math.min(alvo,dur-0.02); acaba(); });
+        v.addEventListener('ended',acaba,{once:true});
+        (function tick(){ if(feito) return; var t=v.currentTime;
+          E.d=l.d0+(l.d1-l.d0)*Math.max(0,Math.min(1,(t-t0)/Math.max(0.001,alvo-t0)));
+          if(t>=alvo-0.02) return acaba(); requestAnimationFrame(tick); })();
+      });
+    });
+  }
+  function salta(dB){ root.classList.add('vbg-pisca');
+    return espera(RM?0:230).then(function(){ return posiciona(dB); }).then(function(){ E.d=dB; root.classList.remove('vbg-pisca'); }); }
+
+  /* paradas = seções da viagem */
+  var paradas=[], atual=0, ocupado=false, trava=0, acum=0, scrollOrig=window.scrollTo.bind(window);
+  function rota(){ return location.hash.slice(1)||'viagem'; }
+  function ativo(){ return rota()==='viagem'; }
+  function mede(){ var secs=[].slice.call(document.querySelectorAll('.page[data-page="viagem"] .sec[data-z]'));
+    paradas=secs.map(function(s,k){ var d=-parseFloat(s.dataset.z); if(k===0) d=-20; if(k===secs.length-1) d=2460;
+      var alto=!s.classList.contains('portal') && s.offsetHeight>innerHeight+4;
+      return {el:s,d:d,a:alto?s.offsetTop:Math.round(s.offsetTop+s.offsetHeight/2-innerHeight/2),b:alto?s.offsetTop+s.offsetHeight-innerHeight:null}; }); }
+  var nav=document.querySelector('.etapas-nav'), bAnt=nav.querySelector('.et-ant'), bProx=nav.querySelector('.et-prox'), num=nav.querySelector('.et-num');
+  function ui(){ var n=paradas.length||15; num.textContent=(atual+1)+' / '+n; bAnt.hidden=atual===0;
+    bProx.hidden=atual>=n-1; bProx.querySelector('span').textContent=atual===0?'Começar a viagem':'Próxima';
+    nav.classList.toggle('inicio',atual===0); nav.classList.toggle('ocupado',ocupado); }
+  function ir(k,salto){
+    if(ocupado||!paradas.length) return; k=Math.max(0,Math.min(paradas.length-1,k)); if(k===atual) return;
+    ocupado=true; ui(); var de=paradas[atual], para=paradas[k];
+    root.classList.add('andando');
+    var anda=(!salto && !RM && k===atual+1) ? viaja(de.d,para.d) : salta(para.d);
+    anda.then(function(){ atual=k; mede(); scrollOrig(0,paradas[k].a); }).catch(function(){ atual=k; E.d=para.d; mede(); scrollOrig(0,paradas[k].a); })
+      .then(function(){ root.classList.remove('andando'); ocupado=false; acum=0; trava=Date.now()+450; ui(); });
+  }
+  E.proxima=function(){ ir(atual+1); }; E.anterior=function(){ ir(atual-1,true); };
+  bProx.addEventListener('click',E.proxima); bAnt.addEventListener('click',E.anterior);
+
+  /* os botões antigos do site chamam scrollTo: aqui viram "ir para a parada mais próxima" */
+  window.scrollTo=function(a,b){
+    if(!ativo()) return scrollOrig.apply(null,arguments);
+    var top=(a && typeof a==='object')?a.top:b; if(top==null) return; mede();
+    var k=0, bd=1e9; paradas.forEach(function(p,j){ var dd=Math.abs(p.a-top); if(dd<bd){ bd=dd; k=j; } });
+    if(k===atual){ if(!ocupado){ scrollOrig(0,paradas[atual].a); } return; }
+    ir(k, k!==atual+1);
   };
-  carrega(0,1); carrega(1);
-  addEventListener('load',function(){ var j=2; (function seguinte(){ if(j<SEG.length){ carrega(j++); setTimeout(seguinte,2500); } })(); });
+  function campo(t){ return t && t.closest && t.closest('input,textarea,select,[contenteditable],.menu.open'); }
+  addEventListener('wheel',function(e){
+    if(!ativo()||campo(e.target)) return; e.preventDefault(); if(ocupado) return;
+    var p=paradas[atual], dy=e.deltaY*(e.deltaMode===1?32:1);
+    if(p && p.b!=null){ var y=scrollY, ny=Math.max(p.a,Math.min(p.b,y+dy)); if(Math.abs(ny-y)>0.5){ scrollOrig(0,ny); trava=Date.now()+250; return; } }
+    if(Date.now()<trava) return; acum+=dy;
+    if(Math.abs(acum)>50){ var dir=acum>0?1:-1; acum=0; ir(atual+dir, dir<0); }
+  },{passive:false});
+  var ty=null, y0=0;
+  addEventListener('touchstart',function(e){ if(!ativo()||campo(e.target)) return; ty=e.touches[0].clientY; y0=scrollY; },{passive:true});
+  addEventListener('touchmove',function(e){ if(!ativo()||ty==null||campo(e.target)) return; e.preventDefault();
+    var p=paradas[atual]; if(p && p.b!=null && !ocupado) scrollOrig(0,Math.max(p.a,Math.min(p.b,y0+(ty-e.touches[0].clientY)))); },{passive:false});
+  addEventListener('touchend',function(e){ if(!ativo()||ty==null) return; var dy=ty-e.changedTouches[0].clientY, p=paradas[atual]; ty=null;
+    if(Math.abs(dy)<45||ocupado) return; if(p && p.b!=null){ if(dy>0 && scrollY<p.b-2) return; if(dy<0 && scrollY>p.a+2) return; }
+    ir(atual+(dy>0?1:-1), dy<0); },{passive:true});
+  addEventListener('keydown',function(e){
+    if(!ativo()||campo(e.target)||e.altKey||e.ctrlKey||e.metaKey) return;
+    var p=paradas[atual], dn=['ArrowDown','PageDown',' ','ArrowRight'].indexOf(e.key)>=0, up=['ArrowUp','PageUp','ArrowLeft'].indexOf(e.key)>=0;
+    if(!dn&&!up) return; if(e.key===' ' && e.target && e.target.closest && e.target.closest('button,a')) return; e.preventDefault(); if(ocupado) return;
+    if(p && p.b!=null){ var y=scrollY, ny=Math.max(p.a,Math.min(p.b,y+(dn?1:-1)*innerHeight*0.7)); if(Math.abs(ny-y)>0.5){ scrollOrig({top:ny,behavior:'smooth'}); return; } }
+    ir(atual+(dn?1:-1), up);
+  });
+  var tRs; addEventListener('resize',function(){ clearTimeout(tRs); tRs=setTimeout(function(){ if(!ativo()) return; mede(); if(!ocupado) scrollOrig(0,paradas[atual].a); },150); });
+
+  /* o laço principal pergunta a profundidade aqui a cada quadro */
+  var ultimaRota=null;
+  E.prof=function(r){
+    if(r!==ultimaRota){ ultimaRota=r; var on=r==='viagem'; root.classList.toggle('etapas',on);
+      if(on){ setTimeout(function(){ mede(); if(!paradas.length) return; E.d=paradas[atual].d; posiciona(E.d); scrollOrig(0,paradas[atual].a); ui(); },80); }
+      else { E.d=PARK[r]||0; posiciona(E.d); } }
+    return E.d;
+  };
+  window.VBG=function(){};
+  posiciona(-20); ui();
+  addEventListener('load',function(){ mede(); ui(); });
 })();
 </script>
 <script>
@@ -2038,10 +2160,10 @@ if (SMALL && !RM) {                    // no celular, inclinar o aparelho dá pr
   addEventListener('touchend', ligar, { once: true, passive: true });
 }
 const yearEl = $('#year'), bar = $('#bar'), skyG = $('#sky-g'), skyC = $('#sky-c'), skyU = $('#sky-u'), flash = $('#flash');
-function targetDepth() { return route === 'viagem' ? depthFromScroll() : PARK[route] + (RM ? 0 : Math.sin(t * .06) * 45); }
+function targetDepth() { if (window.ETAPA) return ETAPA.prof(route); return route === 'viagem' ? depthFromScroll() : PARK[route] + (RM ? 0 : Math.sin(t * .06) * 45); }
 function frame(now) {
   const dt = Math.min(.05, (now - dt0) / 1000); dt0 = now; t += dt;
-  const td = targetDepth(); d += (td - d) * (RM || window.__snap ? 1 : 1 - Math.pow(.0009, dt));
+  const td = targetDepth(); d += (td - d) * (RM || window.__snap || window.ETAPA ? 1 : 1 - Math.pow(.0009, dt));
   root.classList.toggle('at-hero', route === 'viagem' && d < 50);
   const w = weights(d);
   window.TEX3D && TEX3D.quadro(w, dt, d);
