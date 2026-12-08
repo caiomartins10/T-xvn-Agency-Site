@@ -1,0 +1,44 @@
+# robots.txt · texvnagency.com.br
+# A Téxvn quer ser encontrada por buscadores e por IAs. Tudo o que está aqui é público e visível.
+
+User-agent: *
+Allow: /
+
+# Buscadores e IAs nomeados (liberados de forma explícita)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://texvnagency.com.br/sitemap.xml

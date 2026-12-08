@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/arche", "destination": "/#arche", "permanent": false },
+    { "source": "/kinesis", "destination": "/#kinesis", "permanent": false },
+    { "source": "/time", "destination": "/#time", "permanent": false },
+    { "source": "/diagnostico", "destination": "/#diagnostico", "permanent": false },
+    { "source": "/cases", "destination": "/#kinesis", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/fundo/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/(audio|fotos|modelo|video)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
+  ]
+}
