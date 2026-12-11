@@ -762,7 +762,7 @@ html.etapas .clock{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   var box=document.querySelector('.vbg'), V=[], vis=-1;
   root.classList.add('vbg-on');
   SEG.forEach(function(s,i){ var v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true;
-    v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.preload=i<2?'auto':'none'; v.poster='fundo/p/'+s[0]+SUF+'.jpg';
+    v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.preload=i<1?'auto':(i<2?'metadata':'none'); v.poster='fundo/p/'+s[0]+SUF+'.jpg';
     v.src=PASTA+s[0]+'.mp4'; box.appendChild(v); V.push(v); });
   var E=window.ETAPA={d:-20};
   function clipDe(d){ var i=0; while(i<SEG.length-1 && d>=SEG[i][2]) i++; return i; }
@@ -1995,7 +1995,6 @@ const MUSIC = { g: { url: 'audio/grecia.mp3', dur: 203.2941 }, c: { url: 'audio/
 const fetched = {};
 function fetchBuf(url) { return fetched[url] || (fetched[url] = new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer'; x.onload = () => (x.status === 200 || x.status === 0) && x.response ? res(x.response) : rej(new Error(url + ' ' + x.status)); x.onerror = () => rej(new Error(url)); x.send(); })); }
 fetchBuf(MUSIC.g.url).catch(() => {});
-setTimeout(() => { fetchBuf(MUSIC.c.url).catch(() => {}); fetchBuf(MUSIC.u.url).catch(() => {}); }, 2500);
 const audio = (() => {
   let ctx, master, on = false, w = { g: 1, c: 0, u: 0, p: 0 };
   const music = {};
