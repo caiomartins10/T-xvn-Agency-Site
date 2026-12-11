@@ -810,7 +810,8 @@ html.etapas .clock{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   function mede(){ var secs=[].slice.call(document.querySelectorAll('.page[data-page="viagem"] .sec[data-z]'));
     paradas=secs.map(function(s,k){ var d=-parseFloat(s.dataset.z); if(k===0) d=-20; if(k===secs.length-1) d=2460;
       var alto=!s.classList.contains('portal') && s.offsetHeight>innerHeight+4;
-      return {el:s,d:d,a:alto?s.offsetTop:Math.round(s.offsetTop+s.offsetHeight/2-innerHeight/2),b:alto?s.offsetTop+s.offsetHeight-innerHeight:null}; }); }
+      return {el:s,d:d,a:alto?s.offsetTop:Math.round(s.offsetTop+s.offsetHeight/2-innerHeight/2),b:alto?s.offsetTop+s.offsetHeight-innerHeight:null}; });
+    var u=paradas[paradas.length-1]; if(u) u.b=Math.max(u.a, document.documentElement.scrollHeight-innerHeight); }
   var nav=document.querySelector('.etapas-nav'), bAnt=nav.querySelector('.et-ant'), bProx=nav.querySelector('.et-prox'), num=nav.querySelector('.et-num');
   function ui(){ var n=paradas.length||15; num.textContent=(atual+1)+' / '+n; bAnt.hidden=atual===0;
     bProx.hidden=atual>=n-1; bProx.querySelector('span').textContent=atual===0?'Começar a viagem':'Próxima';
