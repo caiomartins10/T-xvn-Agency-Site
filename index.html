@@ -778,8 +778,10 @@ html.etapas .clock{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   function viaja(dA,dB){
     var legs=[], i=clipDe(dA), d0=dA;
     while(true){ var s=SEG[i], d1=Math.min(dB,s[2]); legs.push({i:i,f0:fr(i,d0),f1:fr(i,d1),d0:d0,d1:d1}); if(dB<=s[2]||i===SEG.length-1) break; d0=s[2]; i++; }
-    var total=legs.reduce(function(n,l){ return n+(l.f1-l.f0)*8; },0), rate=Math.max(1,Math.min(2.5,total/5));
-    return legs.reduce(function(p,l,n){ return p.then(function(){ return perna(l,rate,n===0); }); }, Promise.resolve());
+    /* portais tocam devagar (0,75x) para a travessia ser sentida; o resto do trecho se ajusta para ~4,5 s */
+    var PORTAL=0.75, ehPortal=function(l){ return SEG[l.i][0].indexOf('portal')===0; };
+    var total=legs.reduce(function(n,l){ return n+(ehPortal(l)?0:(l.f1-l.f0)*8); },0), rate=Math.max(1,Math.min(2.5,total/4.5));
+    return legs.reduce(function(p,l,n){ return p.then(function(){ return perna(l,ehPortal(l)?PORTAL:rate,n===0); }); }, Promise.resolve());
   }
   function perna(l,rate,primeira){
     var v=V[l.i];
