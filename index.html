@@ -725,7 +725,8 @@ html.etapas .etapas-nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-
 .et-prox{padding:13px 22px;background:var(--menta);color:var(--preto)}
 .et-prox i{font-style:normal;font-size:18px;line-height:0}
 .et-prox:hover{background:#7BFFD9;transform:translateX(2px)}
-.et-num{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--muted);min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.et-num{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--muted);min-width:46px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:360px){ .clock span{max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
 .etapas-nav.ocupado button{opacity:.45;pointer-events:none}
 .et-dica{display:none;position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:600;color:var(--muted);text-shadow:0 1px 10px rgba(7,4,11,.9)}
 .etapas-nav.inicio .et-dica{display:block}
