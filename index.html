@@ -768,7 +768,8 @@ html.etapas .clock{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   function prepara(i){ for(var k=i-1;k<=i+2;k++){ var v=V[k]; if(v && v.preload!=='auto'){ v.preload='auto'; v.load(); } } }
   function mostra(i){ if(vis===i) return; V.forEach(function(v,k){ v.classList.toggle('on',k===i); }); vis=i; prepara(i); }
   function pronto(v){ return new Promise(function(res){ if(v.readyState>=2) return res(); if(v.preload!=='auto'){ v.preload='auto'; v.load(); }
-    v.addEventListener('loadeddata',function(){ res(); },{once:true}); }); }
+    var ok=false, fim=function(){ if(!ok){ ok=true; res(); } };
+    v.addEventListener('loadeddata',fim,{once:true}); v.addEventListener('error',fim,{once:true}); setTimeout(fim,6000); }); }
   function busca(v,f,tol){ return pronto(v).then(function(){ return new Promise(function(res){
     var dur=v.duration||8, t=Math.min(f*dur, dur-0.02); if(Math.abs(v.currentTime-t)<=(tol||0.02)) return res();
     var ok=false, fim=function(){ if(!ok){ ok=true; res(); } }; v.addEventListener('seeked',fim,{once:true}); setTimeout(fim,1500); v.currentTime=t; }); }); }
