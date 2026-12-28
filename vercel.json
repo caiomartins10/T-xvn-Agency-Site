@@ -52,7 +52,7 @@
       ]
     },
     {
-      "source": "/(fundo|audio|fotos|modelo|video)/(.*)",
+      "source": "/(audio|fotos|modelo|video)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
